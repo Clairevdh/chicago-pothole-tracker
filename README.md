@@ -18,7 +18,7 @@ Source: City of Chicago 311 Service Requests, https://data.cityofchicago.org/d/v
 ## Voting and privacy
 SQLite stores aggregate votes by public request ID, not names or emails. Session state limits repeat votes within a browser session, not across sessions. Cloud storage may reset. Votes do not notify the city. Do not enter personal information. The app uses external map tiles and city data services.
 
-## AI usage disclosure (review and personalize before submitting)
+## AI usage disclosure
 We used ChatGPT to assist with developing our Python and Streamlit application, improving data cleaning and visualization, troubleshooting technical errors, and preparing project documentation. We also used AI guidance to publish our application through GitHub and Streamlit Community Cloud. Our team is responsible for reviewing the code, verifying the results, testing the application, and understanding the functionality of our final project.
 
 ## Verification
