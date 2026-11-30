@@ -19,7 +19,7 @@ Source: City of Chicago 311 Service Requests, https://data.cityofchicago.org/d/v
 SQLite stores aggregate votes by public request ID, not names or emails. Session state limits repeat votes within a browser session, not across sessions. Cloud storage may reset. Votes do not notify the city. Do not enter personal information. The app uses external map tiles and city data services.
 
 ## AI usage disclosure (review and personalize before submitting)
-We used ChatGPT to generate and revise the Python/Streamlit application, troubleshoot installation and map errors, improve data cleaning and analysis, and draft documentation. Team members must verify the results, test the app and accurately describe their own contributions. Add any other AI use before submission.
+We used ChatGPT to assist with developing our Python and Streamlit application, improving data cleaning and visualization, troubleshooting technical errors, and preparing project documentation. We also used AI guidance to publish our application through GitHub and Streamlit Community Cloud. Our team is responsible for reviewing the code, verifying the results, testing the application, and understanding the functionality of our final project.
 
 ## Verification
 The revised Python file passed a syntax check. Live API, browser interactions, deployment and updated charts still need to be tested on the team's computer. Do not claim unverified extra credit.
@@ -44,3 +44,11 @@ Search individual pothole reports and show community support.
 Compare neighborhood report counts, closure times, and monthly trends.
 
 ![Statistics](statistics%20page.%20png.png)
+
+## Live Application
+
+[Launch the Chicago Pothole Tracker](https://chicago-pothole-tracker.streamlit.app)
+
+Created by Melany Ruiz and Claire van den Herik
+COMP 150 – Final Project
+December 1, 2026
