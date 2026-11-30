@@ -51,9 +51,6 @@ def load_data():
             st.warning("Live city data is unavailable. Showing saved backup data.")
             return pd.read_csv(backup, dtype=str)
         raise
-        if len(batch) < 10000:break
-    return pd.DataFrame(rows, columns=FIELDS)
-
 # Votes are stored separately from official city records.
 DB = Path(__file__).with_name('votes.db')
 def vote_counts():
