@@ -96,11 +96,12 @@ jobs:
           print(f"Successfully downloaded {len(df)} pothole reports.")
           print(f"Last updated: {updated}")
           PY
-
+      - name: Generate RSS feed
+        run: python generate_rss.py
       - name: Save updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backup.csv last_updated.txt
+          git add backup.csv last_updated.txt rss.xml
           git commit -m "Automatically update Chicago pothole data" || exit 0
           git push
