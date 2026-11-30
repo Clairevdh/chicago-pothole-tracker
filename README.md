@@ -23,3 +23,24 @@ We used ChatGPT to generate and revise the Python/Streamlit application, trouble
 
 ## Verification
 The revised Python file passed a syntax check. Live API, browser interactions, deployment and updated charts still need to be tested on the team's computer. Do not claim unverified extra credit.
+## App Screenshots
+
+### Home Dashboard
+View Chicago pothole reports and key statistics at a glance.
+
+![Home Dashboard](home%20page.%20png%20.png)
+
+### Interactive Map
+Explore reported potholes and filter by location and status.
+
+![Interactive Map](map%20page.%20png%20.png)
+
+### Report Details and Community Voting
+Search individual pothole reports and show community support.
+
+![Report Details](reports%20page.%20png.png)
+
+### Data Analysis and Statistics
+Compare neighborhood report counts, closure times, and monthly trends.
+
+![Statistics](statistics%20page.%20png.png)
