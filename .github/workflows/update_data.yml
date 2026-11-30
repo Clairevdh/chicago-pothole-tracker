@@ -106,3 +106,35 @@ jobs:
           git add backup.csv last_updated.txt rss.xml
           git commit -m "Automatically update Chicago pothole data" || exit 0
           git push
+
+                - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python <<'PY'
+          import os
+          import requests
+          import pandas as pd
+          from pathlib import Path
+
+          df = pd.read_csv("backup.csv")
+          updated = Path("last_updated.txt").read_text().strip()
+
+          message = (
+              "🚧 **Chicago Pothole Tracker Update**\n\n"
+              f"📊 Total reports: {len(df):,}\n"
+              f"🕒 Last successful data download: {updated}\n"
+              "📅 Update schedule: Every six hours\n\n"
+              "Explore the interactive map and statistics:\n"
+              "https://chicago-pothole-tracker.streamlit.app"
+          )
+
+          response = requests.post(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              json={"content": message},
+              timeout=30
+          )
+
+          response.raise_for_status()
+          print("Discord notification sent successfully.")
+          PY
