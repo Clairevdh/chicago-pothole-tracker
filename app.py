@@ -84,6 +84,17 @@ page = st.sidebar.radio('Navigate', [
     'Statistics',
     'Closure Time Predictor'
 ])
+
+st.sidebar.markdown("---")
+st.sidebar.subheader("Stay Updated")
+
+st.sidebar.markdown(
+    "[Subscribe to our RSS Feed]"
+    "(https://raw.githubusercontent.com/"
+    "Clairevdh/chicago-pothole-tracker/main/rss.xml)"
+)
+
+st.sidebar.caption("Scheduled updates every six hours.")
 st.sidebar.caption('Class project by Melany Ruiz & Claire van den Herik')
 st.sidebar.markdown('[Official Chicago 311 data](https://data.cityofchicago.org/d/v6vf-nfxy)')
 try:
