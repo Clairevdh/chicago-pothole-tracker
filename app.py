@@ -10,16 +10,47 @@ from pathlib import Path
 
 st.set_page_config(page_title='Chicago Pothole Tracker', page_icon='🚧', layout='wide')
 API = 'https://data.cityofchicago.org/resource/v6vf-nfxy.json'
-FIELDS = ['sr_number','sr_type','status','created_date','closed_date','street_address','zip_code','community_area','latitude','longitude']
-
 @st.cache_data(ttl=3600)
 def load_data():
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
+    session = requests.Session()
+    retries = Retry(
+        total=3,
+        backoff_factor=2,
+        status_forcelist=[429, 500, 502, 503, 504]
+    )
+    session.mount("https://", HTTPAdapter(max_retries=retries))
+
     rows = []
-    while True:
-        response = requests.get(API, params={'$select': ','.join(FIELDS), '$where': "lower(sr_type) like '%pothole%' AND created_date >= '2026-01-01T00:00:00' AND created_date < '2027-01-01T00:00:00'", '$order':'sr_number', '$limit':10000, '$offset':len(rows)}, timeout=45)
-        response.raise_for_status()
-        batch = response.json()
-        rows.extend(batch)
+    try:
+        while True:
+            response = session.get(
+                API,
+                params={
+                    "$select": ",".join(FIELDS),
+                    "$where": "lower(sr_type) like '%pothole%' AND created_date >= '2026-01-01T00:00:00' AND created_date < '2027-01-01T00:00:00'",
+                    "$order": "sr_number",
+                    "$limit": 10000,
+                    "$offset": len(rows)
+                },
+                timeout=60
+            )
+            response.raise_for_status()
+            batch = response.json()
+            rows.extend(batch)
+            if len(batch) < 10000:
+                break
+
+        return pd.DataFrame(rows, columns=FIELDS)
+
+    except requests.RequestException:
+        backup = Path(__file__).with_name("backup.csv")
+        if backup.exists():
+            st.warning("Live city data is unavailable. Showing saved backup data.")
+            return pd.read_csv(backup, dtype=str)
+        raise
         if len(batch) < 10000: break
     return pd.DataFrame(rows, columns=FIELDS)
 
