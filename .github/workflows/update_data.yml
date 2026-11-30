@@ -106,8 +106,7 @@ jobs:
           git add backup.csv last_updated.txt rss.xml
           git commit -m "Automatically update Chicago pothole data" || exit 0
           git push
-
-                - name: Send Discord notification
+      - name: Send Discord notification
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
