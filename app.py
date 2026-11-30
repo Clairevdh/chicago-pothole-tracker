@@ -10,6 +10,18 @@ from pathlib import Path
 
 st.set_page_config(page_title='Chicago Pothole Tracker', page_icon='🚧', layout='wide')
 API = 'https://data.cityofchicago.org/resource/v6vf-nfxy.json'
+FIELDS = [
+    'sr_number',
+    'sr_type',
+    'status',
+    'created_date',
+    'closed_date',
+    'street_address',
+    'zip_code',
+    'community_area',
+    'latitude',
+    'longitude'
+]
 @st.cache_data(ttl=3600)
 def load_data():
     from requests.adapters import HTTPAdapter
