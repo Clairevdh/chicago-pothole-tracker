@@ -1,0 +1,106 @@
+name: Update Chicago Pothole Data
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pothole-data-update
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests pandas
+
+      - name: Download fresh Chicago 311 data
+        run: |
+          python <<'PY'
+          import requests
+          import pandas as pd
+          from datetime import datetime, timezone
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+
+          api = "https://data.cityofchicago.org/resource/v6vf-nfxy.json"
+
+          fields = [
+              "sr_number", "sr_type", "status",
+              "created_date", "closed_date",
+              "street_address", "zip_code",
+              "community_area", "latitude", "longitude"
+          ]
+
+          session = requests.Session()
+          retries = Retry(
+              total=3,
+              backoff_factor=2,
+              status_forcelist=[429, 500, 502, 503, 504]
+          )
+          session.mount("https://", HTTPAdapter(max_retries=retries))
+
+          rows = []
+
+          while True:
+              response = session.get(
+                  api,
+                  params={
+                      "$select": ",".join(fields),
+                      "$where": "lower(sr_type) like '%pothole%' AND created_date >= '2026-01-01T00:00:00' AND created_date < '2027-01-01T00:00:00'",
+                      "$order": "sr_number, :id",
+                      "$limit": 10000,
+                      "$offset": len(rows)
+                  },
+                  timeout=60
+              )
+              response.raise_for_status()
+              batch = response.json()
+              rows.extend(batch)
+
+              if len(batch) < 10000:
+                  break
+
+          if not rows:
+              raise RuntimeError("No city data received. Existing backup preserved.")
+
+          df = pd.DataFrame(rows, columns=fields)
+          df = df.dropna(subset=["sr_number"])
+          df = df.drop_duplicates(subset=["sr_number"])
+
+          if df.empty:
+              raise RuntimeError("No valid records received.")
+
+          df.to_csv("backup.csv", index=False)
+
+          updated = datetime.now(timezone.utc).isoformat()
+
+          with open("last_updated.txt", "w") as file:
+              file.write(updated)
+
+          print(f"Successfully downloaded {len(df)} pothole reports.")
+          print(f"Last updated: {updated}")
+          PY
+
+      - name: Save updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backup.csv last_updated.txt
+          git commit -m "Automatically update Chicago pothole data" || exit 0
+          git push
