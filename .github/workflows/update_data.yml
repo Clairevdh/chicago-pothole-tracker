@@ -137,3 +137,49 @@ jobs:
           response.raise_for_status()
           print("Discord notification sent successfully.")
           PY
+
+      - name: Send email notification
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFICATION_EMAIL: ${{ secrets.NOTIFICATION_EMAIL }}
+        run: |
+          python <<'PY'
+          import os
+          import requests
+          import pandas as pd
+          from pathlib import Path
+
+          df = pd.read_csv("backup.csv")
+          updated = Path("last_updated.txt").read_text().strip()
+
+          message = f"""
+          <h2>Chicago Pothole Tracker Update</h2>
+          <p>Total pothole reports: {len(df):,}</p>
+          <p>Last successful data download: {updated}</p>
+          <p>Scheduled updates: Every six hours</p>
+          <p><a href="https://chicago-pothole-tracker.streamlit.app">
+          Open the Chicago Pothole Tracker</a></p>
+          <p><a href="https://raw.githubusercontent.com/Clairevdh/chicago-pothole-tracker/main/rss.xml">
+          Subscribe to our RSS feed</a></p>
+          <p>COMP 150 Final Project</p>
+          <p>Melany Ruiz and Claire van den Herik</p>
+          """
+
+          response = requests.post(
+              "https://api.resend.com/emails",
+              headers={
+                  "Authorization": "Bearer " + os.environ["RESEND_API_KEY"],
+                  "Content-Type": "application/json"
+              },
+              json={
+                  "from": "Pothole Tracker <onboarding@resend.dev>",
+                  "to": [os.environ["NOTIFICATION_EMAIL"]],
+                  "subject": "Chicago Pothole Tracker Update",
+                  "html": message
+              },
+              timeout=30
+          )
+
+          response.raise_for_status()
+          print("Email notification sent successfully.")
+          PY
