@@ -7,6 +7,7 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 from html import escape
 from pathlib import Path
+from predictor import show_predictor
 
 st.set_page_config(page_title='Chicago Pothole Tracker', page_icon='🚧', layout='wide')
 API = 'https://data.cityofchicago.org/resource/v6vf-nfxy.json'
@@ -76,7 +77,13 @@ def add_vote(report):
 
 st.title('🚧 Chicago Pothole Tracker')
 st.caption('Explore city reports • Find your neighborhood • Show community support')
-page = st.sidebar.radio('Navigate', ['Home','Map','Report details','Statistics'])
+page = st.sidebar.radio('Navigate', [
+    'Home',
+    'Map',
+    'Report details',
+    'Statistics',
+    'Closure Time Predictor'
+])
 st.sidebar.caption('Class project by Melany Ruiz & Claire van den Herik')
 st.sidebar.markdown('[Official Chicago 311 data](https://data.cityofchicago.org/d/v6vf-nfxy)')
 try:
@@ -163,6 +170,9 @@ elif page == 'Report details':
     if st.button('Vote for more attention',disabled=selected in voted or r.group=='Completed / closed'):
         add_vote(selected); voted.add(selected); st.rerun()
     st.caption('Votes are part of this class project only. They do not notify the city or change repair priorities. One vote per report per browser session.')
+elif page == 'Closure Time Predictor':
+    show_predictor()
+
 else:
     st.header('Pothole statistics'); metrics()
     source = 'Source: City of Chicago 311 Service Requests, 2026; current filters applied.'
